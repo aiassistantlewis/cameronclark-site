@@ -84,7 +84,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 }
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:var(--head-h,0px)}
 body{margin:0;background:var(--bg);background-attachment:fixed;color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--nav)}
 a{color:inherit}
@@ -745,6 +745,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var ic=document.getElementById('favicon'); if(ic) ic.href='icons/favicon-'+n+'.svg';
     var ti=document.getElementById('touch-icon'); if(ti) ti.href='icons/touch-'+n+'.png';
     try{ localStorage.setItem('cc-skin',String(n)); }catch(e){}
+    if(typeof setHeadH==="function" && headEl) setHeadH();
   }
   function fromHash(){ var m=/^#theme-([1-5])$/.exec(location.hash); return m?+m[1]:null; }
   function start(){
@@ -761,11 +762,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   });
   window.addEventListener('hashchange',function(){ var n=fromHash(); if(n) apply(n); });
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---- in-page jumps land below the sticky header (its height changes per theme and screen size) ---- */
+  var headEl=document.querySelector('.top');
+  function headH(){
+    if(!headEl) return 0;
+    var t=parseFloat(getComputedStyle(headEl).top)||0;
+    return Math.round(headEl.offsetHeight+t);
+  }
+  function setHeadH(){ root.style.setProperty('--head-h',headH()+'px'); }
+  setHeadH();
+  window.addEventListener('resize',setHeadH);
+  window.addEventListener('load',setHeadH);
+  if(headEl && window.ResizeObserver){ new ResizeObserver(setHeadH).observe(headEl); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'),function(a){
     a.addEventListener('click',function(ev){
       ev.preventDefault();
       var el=document.getElementById(a.getAttribute('data-scroll'));
-      if(el) el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+      if(!el) return;
+      var y=a.getAttribute('data-scroll')==='top' ? 0 : el.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop)-headH();
+      y=Math.max(0,Math.round(y));
+      try{ window.scrollTo({top:y,behavior:reduce?'auto':'smooth'}); }catch(e){ window.scrollTo(0,y); }
     });
   });
   var copyBtn=document.getElementById('copy-email'), emailEl=document.getElementById('email');

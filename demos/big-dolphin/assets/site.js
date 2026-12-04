@@ -10,6 +10,9 @@
   if(btn)btn.addEventListener('click',function(){var h=!root.classList.contains('hide-ph');apply(h);set(KEY,h?'1':'0');});
 
   var hdr=document.querySelector('.site-header'),mb=document.querySelector('.menu-btn');
+  /* jump links (Pricing, FAQ...) land below the sticky header */
+  function setHeadH(){if(!hdr||hdr.classList.contains('open'))return;var t=parseFloat(getComputedStyle(hdr).top)||0;root.style.setProperty('--head-h',Math.round(hdr.offsetHeight+t)+'px');}
+  setHeadH();window.addEventListener('resize',setHeadH);window.addEventListener('load',setHeadH);
   if(mb&&hdr)mb.addEventListener('click',function(){var o=hdr.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false');});
 
   document.querySelectorAll('form[data-demo]').forEach(function(f){
