@@ -843,7 +843,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   window.addEventListener('hashchange',function(){ var n=fromHash(); if(n) apply(n); });
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* ---- mascot: the penguin skates by 3.5 seconds after the page opens and grinds (on a line of text, or on phones along the top of the headshot), then rides by every 40 seconds with no tricks. On phones, when the "Have a project in mind?" bar is showing at the bottom, he grinds along its top edge instead.
-     Click or tap him: clicks 1 to 3 each get a kickflip, click 4 knocks him off his board, click 5 makes him mad and he storms off. The count starts over after that.
+     Click or tap him: clicks 1 and 2 each get a kickflip, click 3 knocks him off his board, click 4 makes him mad and he storms off. The count starts over after that.
      ?penguin=grind (or kickflip, shoveit, manual, ollie) on the address plays that move every few seconds, for checking; &pslow=0.2 slows him down; &ppark=1 parks him mid-screen. ---- */
   (function(){
     var m=document.getElementById('mascot'); if(!m||reduce||!window.requestAnimationFrame) return;
@@ -985,14 +985,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var R=run; if(e&&e.cancelable) e.preventDefault();
       if(!R||R.madDone||!toGround(R)) return;
       var n=clicks+1, busy=R.act&&R.act.k!=='manual';
-      if(n<=4){
+      if(n<=3){
         if(R.mode!=='ride'||busy) return;
         clicks=n; R.act=null; R.sched=null;
-        if(n<4){ R.spd=Math.min(R.spd,R.v*.6); startAct(R,'kickflip'); }
+        if(n<3){ R.spd=Math.min(R.spd,R.v*.6); startAct(R,'kickflip'); }
         else { R.mode='fall'; R.mt=R.ft=R.t; R.fspd=Math.max(R.spd,R.v*.6); }
       } else {
         if(busy||R.mode==='fall'||R.mode==='mad') return;
-        clicks=5; R.madDone=true; R.act=null; R.sched=null; R.onBoard=R.mode==='ride'; R.mode='mad'; R.mt=R.t; m.classList.add('mad','fume');
+        clicks=4; R.madDone=true; R.act=null; R.sched=null; R.onBoard=R.mode==='ride'; R.mode='mad'; R.mt=R.t; m.classList.add('mad','fume');
       }
     }
     if(hit) hit.addEventListener('pointerdown',poke);
