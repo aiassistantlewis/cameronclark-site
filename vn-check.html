@@ -576,7 +576,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
   .vn-on .vn-pool b,.vn-on .vn-t,.vn-on .vn-d{animation:none!important}
   .vn-d{display:none}
 }
-@media print{.vn{display:none}}
+.vn-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+@media print{.vn,.vn-canvas{display:none}}
 </style>
 <style>:root{padding:0}img{max-width:100%}</style>
 </head>
@@ -1016,6 +1017,75 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
       var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); setTimeout(function(){ if(!lead.classList.contains('vn-on')){ lead.classList.add('vn-on'); setTimeout(function(){ if(!lead.matches(':hover')) lead.classList.remove('vn-on'); },2200); } },1400); } }); },{threshold:0.6});
       io.observe(lead);
     }
+  })();
+
+  /* ---- goo tentacles: on a desktop mouse, the nearest main button grows tentacles that reach out and grab the pointer, then let go when it moves away. Drawn on one see-through canvas that never takes clicks. ---- */
+  (function(){
+    var mm=window.matchMedia;
+    if(!mm || mm('(prefers-reduced-motion: reduce)').matches || !mm('(hover: hover) and (pointer: fine)').matches) return;
+    var hosts=Array.prototype.slice.call(document.querySelectorAll('.vn-host'));
+    var cv=document.createElement('canvas'); if(!hosts.length || !cv.getContext) return;
+    cv.className='vn-canvas'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
+    var g=cv.getContext('2d'), dpr=1, W=0, H=0, R=150, N=4, mx=-1e4, my=-1e4, raf=0, lb=document.getElementById('lb');
+    function size(){ dpr=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; }
+    size(); addEventListener('resize',function(){ size(); kick(); });
+    var S=hosts.map(function(el){ var t=[]; for(var i=0;i<N;i++) t.push({p:0,s:Math.random()*6.283,sp:(i-(N-1)/2)}); return {el:el,t:t,on:false}; });
+    function cl(v,a,b){ return v<a?a:v>b?b:v; }
+    function bez(a,b,c,d,u){ var v=1-u; return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d; }
+    function frame(now){
+      raf=0; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+      var time=now/1000, live=false, best=null, bestD=R;
+      var open=lb && lb.open;
+      S.forEach(function(s){
+        var r=s.el.getBoundingClientRect(); s.r=r; s.on=false;
+        if(open || !r.width || r.bottom<0 || r.top>H) return;
+        var ax=cl(mx,r.left,r.right), ay=cl(my,r.top,r.bottom), d=Math.hypot(mx-ax,my-ay);
+        if(d>0 && d<bestD){ bestD=d; best=s; }
+      });
+      if(best) best.on=true;
+      S.forEach(function(s){
+        var r=s.r, rim=getComputedStyle(s.el).getPropertyValue('--vn-rim').trim()||'rgba(0,0,0,0)';
+        var any=false;
+        s.t.forEach(function(t){ t.p+=((s.on?1:0)-t.p)*(s.on?0.11:0.2); if(t.p<0.004) t.p=0; if(t.p>0) any=true; });
+        if(!any){ if(s.el.style.translate) s.el.style.translate=''; return; }
+        live=true;
+        if(!r || !r.width) return;
+        var ax=cl(mx,r.left,r.right), ay=cl(my,r.top,r.bottom), dx=mx-ax, dy=my-ay, horiz=Math.abs(dy)>=Math.abs(dx);
+        var nx=horiz?0:(dx>0?1:-1), ny=horiz?(dy>0?1:-1):0;
+        var pull=s.t[0].p; s.el.style.translate=(cl(dx*.03,-4,4)*pull).toFixed(2)+'px '+(cl(dy*.03,-4,4)*pull).toFixed(2)+'px';
+        g.fillStyle='#08080B'; g.shadowColor=rim; g.shadowBlur=rim.indexOf(',0)')>0?0:3;
+        g.beginPath();
+        s.t.forEach(function(t,i){
+          if(!t.p) return;
+          var bx=horiz?cl(ax+t.sp*11,r.left+8,r.right-8):ax-nx*2, by=horiz?ay-ny*2:cl(ay+t.sp*7,r.top+5,r.bottom-5);
+          var a=t.s+time*1.3+i*1.57, tx=mx+Math.cos(a)*6, ty=my+Math.sin(a)*6;
+          var len=Math.hypot(tx-bx,ty-by)||1, ux=(tx-bx)/len, uy=(ty-by)/len, px=-uy, py=ux;
+          var wig=Math.sin(time*3.1+t.s)*len*.18, wig2=Math.cos(time*2.3+t.s*1.7)*len*.12;
+          var c1x=bx+nx*len*.38+px*wig, c1y=by+ny*len*.38+py*wig, c2x=tx-ux*len*.3+px*wig2, c2y=ty-uy*len*.3+py*wig2;
+          var n=22, L=[], Rt=[], ex=0, ey=0;
+          for(var k=0;k<=n;k++){
+            var u=k/n*t.p, x=bez(bx,c1x,c2x,tx,u), y=bez(by,c1y,c2y,ty,u);
+            var u2=Math.min(u+.01,1), x2=bez(bx,c1x,c2x,tx,u2), y2=bez(by,c1y,c2y,ty,u2);
+            var tl=Math.hypot(x2-x,y2-y)||1, qx=-(y2-y)/tl, qy=(x2-x)/tl, w=(5.6*(1-u)+1.3)*(0.55+0.45*t.p);
+            L.push([x+qx*w,y+qy*w]); Rt.push([x-qx*w,y-qy*w]); ex=x; ey=y;
+          }
+          g.moveTo(L[0][0],L[0][1]); for(k=1;k<L.length;k++) g.lineTo(L[k][0],L[k][1]);
+          for(k=Rt.length-1;k>=0;k--) g.lineTo(Rt[k][0],Rt[k][1]); g.closePath();
+          g.moveTo(ex+2.4,ey); g.arc(ex,ey,2.4,0,6.283);
+          g.moveTo(bx+7,by); g.arc(bx,by,7,0,6.283);
+        });
+        var grip=Math.min.apply(null,s.t.map(function(t){return t.p;}));
+        if(grip>.9){ var gr=(grip-.9)*10*5.5; g.moveTo(mx+gr,my); g.arc(mx,my,gr,0,6.283); }
+        g.fill('nonzero');
+      });
+      g.shadowBlur=0;
+      if(live || best) raf=requestAnimationFrame(frame);
+    }
+    function kick(){ if(!raf) raf=requestAnimationFrame(frame); }
+    addEventListener('pointermove',function(e){ if(e.pointerType!=='mouse') return; mx=e.clientX; my=e.clientY; kick(); },{passive:true});
+    document.addEventListener('mouseleave',function(){ mx=my=-1e4; kick(); });
+    addEventListener('blur',function(){ mx=my=-1e4; kick(); });
+    addEventListener('scroll',kick,{passive:true});
   })();
 
   /* ---- sticky mobile CTA ---- */
