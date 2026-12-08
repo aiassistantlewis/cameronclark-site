@@ -532,7 +532,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 @media print{.mascot{display:none}}
 /* ---- goo tentacles: drawn on one see-through canvas over the page (see the script). ---- */
 .vn-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
-:root[data-skin="1"] .vn-canvas,:root[data-skin="4"] .vn-canvas,:root[data-skin="5"] .vn-canvas{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px var(--accent))}
+.vn-canvas{filter:drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 60%,transparent))}
 @media print{.vn-canvas{display:none}}
 </style>
 <style>:root{padding:0}img{max-width:100%}</style>
