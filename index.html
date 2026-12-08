@@ -842,7 +842,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   });
   window.addEventListener('hashchange',function(){ var n=fromHash(); if(n) apply(n); });
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* ---- mascot: the penguin skates by 3.5 seconds after the page opens and grinds (on a line of text, or on phones along the top of the headshot), then rides by every 40 seconds with no tricks. On phones, when the "Have a project in mind?" bar is showing at the bottom, he grinds along its top edge instead.
+  /* ---- mascot: the penguin skates by 3.5 seconds after the page opens and grinds on a line of text (desktop; on phones that first visit is a plain ride), then rides by every 40 seconds with no tricks. On phones, once the "Have a project in mind?" bar has come up at the bottom, his next visit (and any visit while it shows) grinds along its top edge.
      Click or tap him: clicks 1 and 2 each get a kickflip, click 3 knocks him off his board, click 4 makes him mad and he storms off. The count starts over after that.
      Every click also brings him back sooner (40s, then 20% less per click, never under 15s) and makes him ride faster (12% more per click, up to 60%); a page reload starts fresh.
      ?penguin=grind (or kickflip, shoveit, manual, ollie) on the address plays that move every few seconds, for checking; &pslow=0.2 slows him down; &ppark=1 parks him mid-screen. ---- */
@@ -871,11 +871,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(small()&&barOn()){ /* phones: the "Have a project in mind?" bar is up, so he grinds along its top edge */
         return {bar:true,l:W*.25,r:W-8,y:0,sy:0};
       }
-      if(small()){ /* on phones he grinds the top edge of the headshot instead, when it is in view */
-        var ph=document.querySelector('.hero-portrait img'), b=ph&&ph.getBoundingClientRect();
-        if(!b||b.width<150||b.top<headBottom()+70||b.top>G-80||b.top<G-560) return null;
-        return {l:Math.max(b.left+6,0),r:Math.min(b.right-6,W),y:b.top-4,sy:window.pageYOffset};
-      }
+      if(small()) return null; /* phones: no grinding on the page itself, only on the bar */
       var els=document.querySelectorAll('main h1, main h2, main h3, main p, footer span'), ok=[], top=headBottom()+70;
       for(var i=0;i<els.length;i++){
         var el=els[i], r=el.getBoundingClientRect();
