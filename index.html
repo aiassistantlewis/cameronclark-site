@@ -842,13 +842,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   });
   window.addEventListener('hashchange',function(){ var n=fromHash(); if(n) apply(n); });
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* ---- mascot: the penguin skates by 3.5 seconds after the page opens and grinds (on a line of text, or on phones along the top of the headshot), then rides by every 50 seconds with no tricks.
+  /* ---- mascot: the penguin skates by 3.5 seconds after the page opens and grinds (on a line of text, or on phones along the top of the headshot), then rides by every 40 seconds with no tricks. On phones, when the "Have a project in mind?" bar is showing at the bottom, he grinds along its top edge instead.
      Click or tap him: clicks 1 to 3 each get a kickflip, click 4 knocks him off his board, click 5 makes him mad and he storms off. The count starts over after that.
      ?penguin=grind (or kickflip, shoveit, manual, ollie) on the address plays that move every few seconds, for checking; &pslow=0.2 slows him down; &ppark=1 parks him mid-screen. ---- */
   (function(){
     var m=document.getElementById('mascot'); if(!m||reduce||!window.requestAnimationFrame) return;
     var ride=m.querySelector('.m-ride'), body=m.querySelector('.m-body'), peng=m.querySelector('.m-peng'), board=m.querySelector('.m-board'), shadow=m.querySelector('.m-shadow'), hit=m.querySelector('.m-hit');
-    var ORDER=['grind','kickflip','shoveit','manual','ollie'], turn=0, run=null, timer=null, last=0, clicks=0, started=0, FIRST=3500, EVERY=50000;
+    var ORDER=['grind','kickflip','shoveit','manual','ollie'], turn=0, run=null, timer=null, last=0, clicks=0, started=0, FIRST=3500, EVERY=40000, BAR_DY=0;
     var qs=location.search.match(/[?&]penguin=(\w+)/), test=qs&&ORDER.indexOf(qs[1])>-1?qs[1]:null;
     var sm=location.search.match(/[?&]pslow=([\d.]+)/), slow=sm?Math.max(.05,Math.min(1,parseFloat(sm[1]))):1;
     /* checking aids, only with ?penguin= on the address: &ppark=1 parks him mid-screen so clicks can be tried, and he shows up to page-reading tools as a button */
@@ -857,9 +857,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function cl(p){ return p<0?0:p>1?1:p; }
     function ease(p){ return 1-(1-p)*(1-p); }
     function small(){ return window.innerWidth<=720; }
+    function barOn(){ return document.body.classList.contains('mcta-on'); }
     function headBottom(){ var h=document.querySelector('.top'); return h?h.getBoundingClientRect().bottom:0; }
     /* a line of text near the bottom of the screen, wide enough to grind: picks one line (any line of a heading or paragraph) and returns its left, right and top */
     function findRail(W,G){
+      if(small()&&barOn()){ /* phones: the "Have a project in mind?" bar is up, so he grinds along its top edge */
+        return {bar:true,l:W*.25,r:W-8,y:0,sy:0};
+      }
       if(small()){ /* on phones he grinds the top edge of the headshot instead, when it is in view */
         var ph=document.querySelector('.hero-portrait img'), b=ph&&ph.getBoundingClientRect();
         if(!b||b.width<150||b.top<headBottom()+70||b.top>G-80||b.top<G-560) return null;
@@ -951,11 +955,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(document.hidden){ schedule(4000); return; }
       started=performance.now();
       var W=m.clientWidth, G=m.clientHeight, v=Math.max(110,Math.min(200,W/7.5))*(small()?.85:1), trick=test, rail=null;
-      if(!trick){ trick='cruise'; if(turn===0){ rail=findRail(W,G); if(rail) trick='grind'; } turn++; } /* only the first visit grinds; later visits just ride by */
+      if(!trick){ trick='cruise'; if(turn===0||(small()&&barOn())){ rail=findRail(W,G); if(rail) trick='grind'; } turn++; } /* the first visit grinds, and so does any visit while the phone bar is up; other visits just ride by */
       else if(trick==='grind'){ rail=findRail(W,G); if(!rail) trick='cruise'; }
       run={trick:trick,W:W,G:G,v:v,spd:v,x:-120,t:0,phase:'ride',mode:'ride',rail:rail,act:null,landT:null,sched:null};
       if(rail){
-        var xs=rail.l-15, gy=rail.y+(small()?8:10), up=.5+Math.max(0,G-gy)/1100;
+        var xs=rail.l-15, gy=rail.bar?G:rail.y+(small()?8:10), up=.5+Math.max(0,G-gy)/1100;
         run.xs=xs; run.xe=Math.max(xs+40,rail.r-60); run.up=up;
         run.fly=(xs-v*up)<30; /* text starts near the left edge: fly in straight onto it */
         run.jx=run.fly?-120:xs-v*up;
@@ -993,8 +997,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var dt=last?Math.min(.05,(now-last)/1000):0; last=now; dt*=slow;
       var R=run; R.G=m.clientHeight; R.W=m.clientWidth; var G=R.G, t=(R.t+=dt), P={y:G,rot:0,origin:null,sq:1,bd:'',pt:''};
       if(R.trick==='grind'){
-        var gy=R.rail.y-(window.pageYOffset-R.rail.sy)+(small()?8:10);
-        var off=gy<headBottom()+40||gy>G-30;
+        var gy, off;
+        if(R.rail.bar){ gy=G+BAR_DY; off=!barOn(); } /* the bar is fixed to the screen, so its edge is his ground line */
+        else { gy=R.rail.y-(window.pageYOffset-R.rail.sy)+(small()?8:10); off=gy<headBottom()+40||gy>G-30; }
         if(R.phase==='ride'){ R.x+=R.v*dt; if(R.fly||R.x>=R.jx){ R.phase=off?'drop':'up'; R.p0x=R.x; R.p0y=G; R.pt=0; if(off){R.dy0=G;R.pt=0;} } }
         if(R.phase==='up'){
           R.pt+=dt; var span=Math.max(1,R.xs-R.p0x), dur=R.fly?span/R.v:R.up; var p=cl(R.pt/dur);
