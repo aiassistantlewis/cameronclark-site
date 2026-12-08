@@ -577,6 +577,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
   .vn-d{display:none}
 }
 .vn-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+:root[data-skin="1"] .vn-canvas,:root[data-skin="4"] .vn-canvas,:root[data-skin="5"] .vn-canvas{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px var(--accent))}
 @media print{.vn,.vn-canvas{display:none}}
 </style>
 <style>:root{padding:0}img{max-width:100%}</style>
@@ -1044,7 +1045,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
       });
       if(best) best.on=true;
       S.forEach(function(s){
-        var r=s.r, rim=getComputedStyle(s.el).getPropertyValue('--vn-rim').trim()||'rgba(0,0,0,0)';
+        var r=s.r;
         var any=false;
         s.t.forEach(function(t){ t.p+=((s.on?1:0)-t.p)*(s.on?0.11:0.2); if(t.p<0.004) t.p=0; if(t.p>0) any=true; });
         if(!any){ if(s.el.style.translate) s.el.style.translate=''; return; }
@@ -1053,7 +1054,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
         var ax=cl(mx,r.left,r.right), ay=cl(my,r.top,r.bottom), dx=mx-ax, dy=my-ay, horiz=Math.abs(dy)>=Math.abs(dx);
         var nx=horiz?0:(dx>0?1:-1), ny=horiz?(dy>0?1:-1):0;
         var pull=s.t[0].p; s.el.style.translate=(cl(dx*.03,-4,4)*pull).toFixed(2)+'px '+(cl(dy*.03,-4,4)*pull).toFixed(2)+'px';
-        g.fillStyle='#08080B'; g.shadowColor=rim; g.shadowBlur=rim.indexOf(',0)')>0?0:3;
+        g.fillStyle='#08080B';
         s.t.forEach(function(t,i){
           if(!t.p) return;
           g.beginPath();
