@@ -532,7 +532,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 @media print{.mascot{display:none}}
 /* ---- goo tentacles: drawn on one see-through canvas over the page (see the script). ---- */
 .vn-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
-.vn-canvas{filter:drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 60%,transparent))}
+.vn-canvas{--vn-glow:var(--accent);filter:drop-shadow(0 0 1px var(--vn-glow)) drop-shadow(0 0 1px var(--vn-glow)) drop-shadow(0 0 14px color-mix(in srgb,var(--vn-glow) 75%,transparent))}
 @media print{.vn-canvas{display:none}}
 </style>
 <style>:root{padding:0}img{max-width:100%}</style>
@@ -1159,7 +1159,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var hosts=Array.prototype.slice.call(document.querySelectorAll('.vn-host'));
     var cv=document.createElement('canvas'); if(!hosts.length || !cv.getContext) return;
     cv.className='vn-canvas'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
-    var g=cv.getContext('2d'), dpr=1, W=0, H=0, R=150, N=4, mx=-1e4, my=-1e4, raf=0, busy=false, lb=document.getElementById('lb');
+    var g=cv.getContext('2d'), dpr=1, W=0, H=0, R=150, N=4, mx=-1e4, my=-1e4, raf=0, busy=false, glowC='', lb=document.getElementById('lb');
     function size(){ dpr=Math.min(window.devicePixelRatio||1,2); var de=document.documentElement; W=de.clientWidth||innerWidth; H=de.clientHeight||innerHeight; cv.width=W*dpr; cv.height=H*dpr; }
     size(); addEventListener('resize',function(){ size(); kick(); });
     var S=hosts.map(function(el){ var t=[]; for(var i=0;i<N;i++) t.push({p:0,s:Math.random()*6.283,sp:(i-(N-1)/2)}); return {el:el,t:t,on:false}; });
@@ -1175,7 +1175,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         var ax=cl(mx,r.left,r.right), ay=cl(my,r.top,r.bottom), d=Math.hypot(mx-ax,my-ay);
         if(d>0 && d<bestD){ bestD=d; best=s; }
       });
-      if(best) best.on=true;
+      if(best){ best.on=true; var bg=getComputedStyle(best.el).backgroundColor; if(bg && bg!==glowC && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)){ glowC=bg; cv.style.setProperty('--vn-glow',bg); } }
       S.forEach(function(s){
         var r=s.r;
         var any=false;
