@@ -527,7 +527,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 @keyframes m-flap{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
 @keyframes m-flap2{from{transform:rotate(4deg)}to{transform:rotate(-8deg)}}
 @keyframes m-spark{0%{transform:scale(1,1)}50%{transform:translateX(-3px) scale(1.25,.75)}}
-@media (max-width:720px){.m-size{transform:scale(.8)}body.mcta-on .mascot{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:720px){.m-size{transform:scale(.8)}body.mcta-on .mascot{bottom:calc(var(--mcta-h,66px) - 6px)}}
 @media (prefers-reduced-motion:reduce){.mascot{display:none!important}}
 @media print{.mascot{display:none}}
 /* ---- goo tentacles: drawn on one see-through canvas over the page (see the script). ---- */
@@ -858,6 +858,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function ease(p){ return 1-(1-p)*(1-p); }
     function small(){ return window.innerWidth<=720; }
     function barOn(){ return document.body.classList.contains('mcta-on'); }
+    /* while the phone bar is up his wheels sit right on its top edge, so the bar's height (safe area included) sets his ground line */
+    var bar=document.getElementById('mcta');
+    function barH(){ if(bar&&bar.offsetHeight) m.style.setProperty('--mcta-h',bar.offsetHeight+'px'); }
+    barH(); window.addEventListener('resize',barH);
     function headBottom(){ var h=document.querySelector('.top'); return h?h.getBoundingClientRect().bottom:0; }
     /* a line of text near the bottom of the screen, wide enough to grind: picks one line (any line of a heading or paragraph) and returns its left, right and top */
     function findRail(W,G){
