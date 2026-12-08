@@ -842,7 +842,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   });
   window.addEventListener('hashchange',function(){ var n=fromHash(); if(n) apply(n); });
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* ---- mascot: the penguin skates by 3.5 seconds after the page opens, then every 50 seconds, and throws one trick, taking turns: grind on a line of text, kickflip, shove-it, manual, ollie.
+  /* ---- mascot: the penguin skates by 3.5 seconds after the page opens, then every 50 seconds, and throws one trick, taking turns: grind (on a line of text, or on phones along the top of the headshot), kickflip, shove-it, manual, ollie.
      Click or tap him: clicks 1 to 3 each get a trick on the spot (kickflip, shove-it, then a bigger 360 flip), click 4 knocks him off his board, click 5 makes him mad and he storms off. The count starts over after that.
      ?penguin=grind (or another trick) on the address plays that trick every few seconds, for checking; &pslow=0.2 slows him down. ---- */
   (function(){
@@ -860,6 +860,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function headBottom(){ var h=document.querySelector('.top'); return h?h.getBoundingClientRect().bottom:0; }
     /* a line of text near the bottom of the screen, wide enough to grind: picks one line (any line of a heading or paragraph) and returns its left, right and top */
     function findRail(W,G){
+      if(small()){ /* on phones he grinds the top edge of the headshot instead, when it is in view */
+        var ph=document.querySelector('.hero-portrait img'), b=ph&&ph.getBoundingClientRect();
+        if(!b||b.width<150||b.top<headBottom()+70||b.top>G-80||b.top<G-560) return null;
+        return {l:Math.max(b.left+6,0),r:Math.min(b.right-6,W),y:b.top-4,sy:window.pageYOffset};
+      }
       var els=document.querySelectorAll('main h1, main h2, main h3, main p, footer span'), ok=[], top=headBottom()+70;
       for(var i=0;i<els.length;i++){
         var el=els[i], r=el.getBoundingClientRect();
