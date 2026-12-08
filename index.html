@@ -501,45 +501,28 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-/* ---- site mascot: a Florida penguin who skates across the bottom of the screen and lands a kickflip. Pure SVG + CSS transforms; clicks pass straight through it. ---- */
+/* ---- site mascot: a Florida penguin who skates by every so often and throws a trick (kickflip, grind on a line of text, shove-it, manual, ollie). SVG drawn here, moved by a small script below; clicks pass straight through it. ---- */
 :root{--m-rim:rgba(255,255,255,.38)}
 :root[data-skin="2"],:root[data-skin="3"]{--m-rim:transparent}
-.mascot{position:fixed;left:0;right:0;bottom:calc(4px + env(safe-area-inset-bottom,0px));height:150px;z-index:7;pointer-events:none;overflow:hidden;transition:bottom .35s cubic-bezier(.22,1,.36,1);--mdur:12s}
+.mascot{position:fixed;left:0;right:0;top:0;bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:7;pointer-events:none;overflow:hidden;visibility:hidden;transition:bottom .35s cubic-bezier(.22,1,.36,1)}
+.mascot.on{visibility:visible}
 .mascot *{pointer-events:none}
-.m-ride,.m-jump,.m-peng,.m-board,.m-shadow{animation-duration:var(--mdur);animation-iteration-count:infinite;animation-delay:1.2s;animation-fill-mode:both}
-.m-ride{position:absolute;left:0;bottom:0;width:78px;height:88px;animation-name:m-ride;animation-timing-function:linear;will-change:transform}
+.mascot:not(.on) *{animation-play-state:paused!important}
+.m-ride{position:absolute;left:0;top:0;width:78px;height:88px;transform:translate(-200px,0);will-change:transform}
 .m-size{position:absolute;inset:0;transform-origin:50% 100%;perspective:260px}
-.m-jump{position:absolute;inset:0;animation-name:m-jump;transform-origin:50% 100%}
-.m-peng{position:absolute;left:0;top:0;width:78px;height:73px;display:block;overflow:visible;animation-name:m-crouch;transform-origin:50% 100%}
+.m-body{position:absolute;inset:0;transform-origin:50% 100%}
+.m-peng{position:absolute;left:0;top:0;width:78px;height:73px;display:block;overflow:visible;transform-origin:50% 100%}
 .m-peng .m-ink{stroke:var(--m-rim);stroke-width:1.6;paint-order:stroke}
-.m-board{position:absolute;left:9px;top:70px;width:60px;height:12.5px;animation-name:m-board;transform-origin:50% 40%}
+.m-board{position:absolute;left:9px;top:70px;width:60px;height:12.5px;transform-origin:50% 40%}
 .m-board svg{display:block;width:100%;height:100%;overflow:visible}
-.m-shadow{position:absolute;left:12px;bottom:0;width:56px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.32),transparent);animation-name:m-shadow}
+.m-shadow{position:absolute;left:12px;bottom:0;width:56px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.32),transparent)}
+.m-sparks{position:absolute;left:-6px;top:72px;width:28px;height:16px;opacity:0;overflow:visible}
+.mascot.grinding .m-sparks{opacity:1;animation:m-spark .16s steps(2) infinite}
 .m-flip-back{transform-box:fill-box;transform-origin:100% 80%;animation:m-flap .7s ease-in-out infinite alternate}
 .m-flip-front{transform-box:fill-box;transform-origin:0 50%;animation:m-flap2 .9s ease-in-out infinite alternate}
-@keyframes m-ride{0%{transform:translateX(-120px)}58%,100%{transform:translateX(calc(100vw + 40px))}}
-@keyframes m-jump{
-  0%,22%{transform:translateY(0) rotate(0)}
-  24%{transform:translateY(1px) rotate(-5deg);animation-timing-function:cubic-bezier(.15,.75,.35,1)}
-  28%{transform:translateY(-54px) rotate(-7deg);animation-timing-function:cubic-bezier(.6,0,.85,.4)}
-  31.5%{transform:translateY(0) rotate(3deg)}
-  33.5%,100%{transform:translateY(0) rotate(0)}}
-@keyframes m-crouch{
-  0%,21%{transform:scale(1,1)}
-  23.5%{transform:scale(1.05,.88)}
-  25.5%{transform:scale(.96,1.06)}
-  28%,31%{transform:scale(1,1)}
-  32.3%{transform:scale(1.06,.87)}
-  35%,100%{transform:scale(1,1)}}
-@keyframes m-board{
-  0%,24%{transform:translateY(0) rotateX(0deg) rotate(0deg)}
-  25%{transform:translateY(-2px) rotateX(0deg) rotate(-16deg)}
-  27.5%{transform:translateY(9px) rotateX(200deg) rotate(-5deg)}
-  30.5%{transform:translateY(2px) rotateX(360deg) rotate(0deg)}
-  31.5%,100%{transform:translateY(0) rotateX(360deg) rotate(0deg)}}
-@keyframes m-shadow{0%,24%{transform:scale(1);opacity:1}28%{transform:scale(.5);opacity:.35}31.5%,100%{transform:scale(1);opacity:1}}
 @keyframes m-flap{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
 @keyframes m-flap2{from{transform:rotate(4deg)}to{transform:rotate(-8deg)}}
+@keyframes m-spark{0%{transform:scale(1,1)}50%{transform:translateX(-3px) scale(1.25,.75)}}
 @media (max-width:720px){.m-size{transform:scale(.8)}body.mcta-on .mascot{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.mascot{display:none!important}}
 @media print{.mascot{display:none}}
@@ -814,7 +797,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="mascot" id="mascot" aria-hidden="true">
   <div class="m-ride"><div class="m-size">
     <span class="m-shadow"></span>
-    <div class="m-jump">
+    <div class="m-body">
       <svg class="m-peng" viewBox="0 0 120 112" focusable="false">
         <defs>
           <linearGradient id="mLens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB1"/><stop offset=".55" stop-color="#7A5CFF"/><stop offset="1" stop-color="#1FC8E0"/></linearGradient>
@@ -836,6 +819,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <path d="M63 26H85C86.5 26 87 27 86.6 28.4L84.8 34C84 36.5 82 37.5 79.5 37.5H70C67 37.5 65 36 64 33.6L62.4 28.2C62 27 62.4 26 63 26Z" fill="url(#mLens)" stroke="#111827" stroke-width="2"/>
         <path d="M67 29L72 29" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
       </svg>
+      <svg class="m-sparks" viewBox="0 0 28 16" focusable="false"><path d="M26 12L12 4M26 12L6 10M26 12L10 15M26 12L16 1" stroke="#FFD166" stroke-width="1.8" stroke-linecap="round"/><path d="M26 12L4 6M26 12L14 14" stroke="#FF8A3D" stroke-width="1.4" stroke-linecap="round"/></svg>
       <div class="m-board"><svg viewBox="0 0 96 20" focusable="false">
         <path d="M4 6C2 2 5 0 9 2L12 4H84L87 2C91 0 94 2 92 6L88 9C87 10 86 10.5 84 10.5H12C10 10.5 9 10 8 9Z" style="fill:var(--accent,#2EC4B6)"/>
         <path d="M14 6.5H82" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="7 5" opacity=".55"/>
@@ -882,11 +866,118 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   });
   window.addEventListener('hashchange',function(){ var n=fromHash(); if(n) apply(n); });
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* ---- mascot: ride speed follows screen width so phones and desktops see the same pace ---- */
+  /* ---- mascot: every 40 to 60 seconds the penguin skates by once and throws one trick, taking turns: grind on a line of text, kickflip, shove-it, manual, ollie. ?penguin=grind (or another trick) on the address plays that trick every few seconds, for checking. ---- */
   (function(){
-    var m=document.getElementById('mascot'); if(!m) return;
-    function pace(){ var w=window.innerWidth||1024; var d=Math.max(9,Math.min(16,(w+160)/185/0.58)); m.style.setProperty('--mdur',d.toFixed(1)+'s'); }
-    pace(); var rt; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(pace,250); });
+    var m=document.getElementById('mascot'); if(!m||reduce||!window.requestAnimationFrame) return;
+    var ride=m.querySelector('.m-ride'), body=m.querySelector('.m-body'), peng=m.querySelector('.m-peng'), board=m.querySelector('.m-board'), shadow=m.querySelector('.m-shadow');
+    var ORDER=['grind','kickflip','shoveit','manual','ollie'], turn=0, run=null, timer=null, last=0;
+    var qs=location.search.match(/[?&]penguin=(\w+)/), test=qs&&ORDER.indexOf(qs[1])>-1?qs[1]:null;
+    var sm=location.search.match(/[?&]pslow=([\d.]+)/), slow=sm?Math.max(.05,Math.min(1,parseFloat(sm[1]))):1;
+    function cl(p){ return p<0?0:p>1?1:p; }
+    function small(){ return window.innerWidth<=720; }
+    function headBottom(){ var h=document.querySelector('.top'); return h?h.getBoundingClientRect().bottom:0; }
+    /* a line of text near the bottom of the screen, wide enough to grind: returns its first line's left, right and top */
+    function findRail(W,G){
+      var els=document.querySelectorAll('main h1, main h2, main h3, main p, footer span'), best=null, top=headBottom()+70;
+      for(var i=0;i<els.length;i++){
+        var el=els[i], r=el.getBoundingClientRect();
+        if(r.width<140||r.bottom<top||r.top>G-60) continue;
+        var rg=document.createRange(); rg.selectNodeContents(el);
+        var rs=rg.getClientRects(), L=null, R=null, T=null;
+        for(var j=0;j<rs.length;j++){ var q=rs[j]; if(q.height<8||q.width<1) continue; if(T===null) T=q.top; if(Math.abs(q.top-T)>4) continue; L=L===null?q.left:Math.min(L,q.left); R=R===null?q.right:Math.max(R,q.right); }
+        if(T===null) continue;
+        var y=T+(rs[0]?rs[0].height:16)*.16; L=Math.max(L,0); R=Math.min(R,W);
+        if(y<top||y>G-80||y<G-420||R-L<150) continue;
+        if(!best||y>best.y) best={l:L,r:R,y:y,sy:window.pageYOffset};
+      }
+      return best;
+    }
+    function set(x,y,rot,origin,sq,bd,sh){
+      ride.style.transform='translate('+x.toFixed(1)+'px,'+(y-88).toFixed(1)+'px)';
+      body.style.transformOrigin=origin||'50% 100%';
+      body.style.transform=rot?'rotate('+rot.toFixed(2)+'deg)':'';
+      peng.style.transform=sq===1?'':'scale('+(2-sq).toFixed(3)+','+sq.toFixed(3)+')';
+      board.style.transform=bd||'';
+      shadow.style.transform='translateY('+sh.dy.toFixed(1)+'px) scale('+sh.s.toFixed(2)+')';
+      shadow.style.opacity=sh.o.toFixed(2);
+    }
+    function squash(t,t0,t1){ /* crouch before a pop (t0) and on landing (t1) */
+      var s=1;
+      if(t0!=null&&t>t0-.16&&t<t0) s=1-.12*Math.sin(Math.PI*(t-(t0-.16))/.16);
+      if(t1!=null&&t>t1&&t<t1+.16) s=1-.13*Math.sin(Math.PI*(t-t1)/.16);
+      return s;
+    }
+    function start(){
+      timer=null;
+      if(document.hidden){ schedule(4000); return; }
+      var W=m.clientWidth, G=m.clientHeight, v=Math.max(110,Math.min(200,W/7.5))*(small()?.85:1), trick=test, rail=null;
+      if(!trick){ for(var k=0;k<ORDER.length;k++){ trick=ORDER[turn%ORDER.length]; turn++; if(trick!=='grind') break; rail=findRail(W,G); if(rail) break; } }
+      else if(trick==='grind'){ rail=findRail(W,G); if(!rail) trick='kickflip'; }
+      run={trick:trick,W:W,G:G,v:v,x:-120,t:0,phase:'ride',rail:rail,air:trick==='ollie'?.8:.72,h:trick==='ollie'?66:52};
+      run.tj=(W/2-39+120)/v-run.air/2;
+      run.tm=(W/2-39+120)/v-.9;
+      if(rail){
+        var xs=rail.l-15, gy=rail.y+(small()?8:10), up=.5+Math.max(0,G-gy)/1100;
+        run.xs=xs; run.xe=Math.max(xs+40,rail.r-60); run.up=up;
+        run.fly=(xs-v*up)<30; /* text starts near the left edge: fly in straight onto it */
+        run.jx=run.fly?-120:xs-v*up;
+      }
+      m.classList.add('on'); last=0; requestAnimationFrame(frame);
+    }
+    function schedule(ms){ clearTimeout(timer); timer=setTimeout(start,ms); }
+    function finish(){ run=null; m.classList.remove('on','grinding'); schedule(test?3000:40000+Math.random()*20000); }
+    function frame(now){
+      if(!run) return;
+      var dt=last?Math.min(.05,(now-last)/1000):0; last=now; dt*=slow;
+      var R=run; R.G=m.clientHeight; R.W=m.clientWidth; var G=R.G, t=(R.t+=dt), x, y=G, rot=0, origin=null, sq=1, bd='', lift=0;
+      if(R.trick==='grind'){
+        var gy=R.rail.y-(window.pageYOffset-R.rail.sy)+(small()?8:10);
+        var off=gy<headBottom()+40||gy>G-30;
+        if(R.phase==='ride'){ R.x+=R.v*dt; if(R.fly||R.x>=R.jx){ R.phase=off?'drop':'up'; R.p0x=R.x; R.p0y=G; R.pt=0; if(off){R.dy0=G;R.pt=0;} } }
+        if(R.phase==='up'){
+          R.pt+=dt; var span=Math.max(1,R.xs-R.p0x), dur=R.fly?span/R.v:R.up; var p=cl(R.pt/dur);
+          R.x=R.p0x+span*p;
+          if(R.fly){ y=gy-56*(1-p*p); } else { y=G+(gy-G)*(1-(1-p)*(1-p))-36*Math.sin(Math.PI*p); }
+          rot=-6*Math.sin(Math.PI*p); bd='rotate('+(-12*(1-p)).toFixed(1)+'deg)';
+          if(!R.fly) sq=squash(R.pt,.0001,null);
+          if(p>=1){ R.phase='grind'; R.pt=0; m.classList.add('grinding'); }
+          if(off){ R.phase='drop'; R.dy0=y; R.pt=0; }
+        } else if(R.phase==='grind'){
+          R.pt+=dt; R.x+=R.v*.9*dt; y=gy+Math.sin(t*60)*.4; rot=-3; bd='rotate(-3deg)'; sq=squash(R.pt,null,0);
+          if(R.x>=R.xe||off){ R.phase='drop'; R.dy0=y; R.pt=0; m.classList.remove('grinding'); }
+        } else if(R.phase==='drop'){
+          R.pt+=dt; var fall=Math.max(0,G-R.dy0), dd=.38+fall/1300, q=cl(R.pt/dd);
+          R.x+=R.v*dt; y=R.dy0+fall*q*q-4*22*q*(1-q); rot=-4*Math.sin(Math.PI*q);
+          if(q>=1){ R.phase='land'; R.pt=0; }
+        } else if(R.phase==='land'){
+          R.pt+=dt; R.x+=R.v*dt; sq=squash(R.pt,null,0);
+        }
+        x=R.x; if(R.phase==='ride') y=G;
+        lift=G-y;
+      } else {
+        x=-120+R.v*t;
+        if(R.trick==='manual'){
+          var a=t-R.tm, D=1.8, k=a<0||a>D?0:Math.min(1,a/.25,(D-a)/.25);
+          rot=-11*k*(2-k); origin='26% 94%';
+        } else {
+          var pa=(t-R.tj)/R.air;
+          sq=squash(t,R.tj,R.tj+R.air);
+          if(pa>0&&pa<1){
+            y=G-4*R.h*pa*(1-pa); lift=G-y; rot=-6*Math.sin(Math.PI*pa);
+            var f=cl((pa-.08)/.62), pop=pa<.12?-16*pa/.12:-16*(1-cl((pa-.12)/.3));
+            if(R.trick==='kickflip') bd='translateY('+(8*Math.sin(Math.PI*f)).toFixed(1)+'px) rotateX('+(360*f).toFixed(0)+'deg) rotate('+pop.toFixed(1)+'deg)';
+            else if(R.trick==='shoveit') bd='translateY('+(6*Math.sin(Math.PI*f)).toFixed(1)+'px) rotateY('+(360*f).toFixed(0)+'deg) rotate('+pop.toFixed(1)+'deg)';
+            else bd='rotate('+pop.toFixed(1)+'deg)';
+          }
+        }
+      }
+      var ss=small()?.8:1;
+      set(x,y,rot,origin,sq,bd,{dy:lift/ss,s:Math.max(.4,1-lift/160),o:Math.max(0,1-lift/110)});
+      if(x>R.W+40){ finish(); return; }
+      requestAnimationFrame(frame);
+    }
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&run) last=0; });
+    schedule(test?500:3500);
   })();
   /* ---- in-page jumps land below the sticky header (its height changes per theme and screen size) ---- */
   var headEl=document.querySelector('.top');
