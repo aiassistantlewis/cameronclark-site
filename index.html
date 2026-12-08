@@ -851,6 +851,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var ORDER=['grind','kickflip','shoveit','manual','ollie'], turn=0, run=null, timer=null, last=0, clicks=0, started=0, FIRST=3500, EVERY=50000;
     var qs=location.search.match(/[?&]penguin=(\w+)/), test=qs&&ORDER.indexOf(qs[1])>-1?qs[1]:null;
     var sm=location.search.match(/[?&]pslow=([\d.]+)/), slow=sm?Math.max(.05,Math.min(1,parseFloat(sm[1]))):1;
+    /* checking aids, only with ?penguin= on the address: &ppark=1 parks him mid-screen so clicks can be tried, and he shows up to page-reading tools as a button */
+    var park=test&&/[?&]ppark=1/.test(location.search);
+    if(test&&hit){ m.removeAttribute('aria-hidden'); hit.setAttribute('role','button'); hit.setAttribute('aria-label','Penguin'); }
     function cl(p){ return p<0?0:p>1?1:p; }
     function ease(p){ return 1-(1-p)*(1-p); }
     function small(){ return window.innerWidth<=720; }
@@ -954,6 +957,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       } else {
         run.sched=trick; run.sx=trick==='manual'?W/2-39-v*.9:W/2-39-v*(airTime(trick)/2+.14);
       }
+      if(park){ run.trick='cruise'; run.rail=null; run.sched=null; run.spd=0; run.x=W/2-39; }
       m.classList.add('on'); last=0; requestAnimationFrame(frame);
     }
     function schedule(ms){ clearTimeout(timer); timer=setTimeout(start,ms); }
