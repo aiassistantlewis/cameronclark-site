@@ -526,48 +526,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 @media (max-width:720px){.m-size{transform:scale(.8)}body.mcta-on .mascot{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.mascot{display:none!important}}
 @media print{.mascot{display:none}}
-/* ---- goo buttons: an original inky "symbiote" effect. On hover, focus or tap, black liquid creeps up over the main buttons, reaches out a few tendrils and drips off the bottom. Built from plain shapes merged by one SVG goo filter; text stays on top and clicks pass straight through. ---- */
-.vn-host{position:relative;isolation:isolate;--vn-ink:#08080B;--vn-rim:rgba(255,255,255,0)}
-:root[data-skin="1"] .vn-host,:root[data-skin="4"] .vn-host,:root[data-skin="5"] .vn-host{--vn-rim:rgba(255,255,255,.42)}
-.vn{position:absolute;inset:-1.5px;z-index:-1;pointer-events:none;border-radius:inherit}
-.vn-g{position:absolute;inset:0;border-radius:inherit;filter:url(#vn-goo) drop-shadow(0 0 .6px var(--vn-rim)) drop-shadow(0 0 .6px var(--vn-rim))}
-.vn i{position:absolute;display:block;background:var(--vn-ink)}
-.vn-pool{left:0;right:0;bottom:0;height:0;border-radius:inherit;transition:height .5s cubic-bezier(.5,0,.3,1) .12s}
-.vn-pool b{position:absolute;top:-6px;width:16px;height:16px;border-radius:50%;background:var(--vn-ink);transform:scale(0);transition:transform .35s ease .1s}
-.vn-pool b:nth-child(1){left:6%}.vn-pool b:nth-child(2){left:30%;width:19px;height:19px;top:-7px}.vn-pool b:nth-child(3){left:56%}.vn-pool b:nth-child(4){left:80%;width:20px;height:20px}
-.vn-t{width:7px;height:18px;border-radius:7px;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.vn-t.t1{left:14%;bottom:-13px;transform-origin:50% 0}
-.vn-t.t2{left:68%;bottom:-16px;height:21px;transform-origin:50% 0}
-.vn-t.t3{right:-11px;top:30%;width:16px;height:7px;transform-origin:0 50%}
-.vn-t.t4{left:-10px;top:48%;width:15px;height:6px;transform-origin:100% 50%}
-.vn-t.t5{left:44%;top:-12px;height:16px;transform-origin:50% 100%}
-.vn-d{width:7px;height:7px;border-radius:50%;bottom:-6px;opacity:0}
-.vn-d.d1{left:22%}.vn-d.d2{left:61%}.vn-d.d3{left:84%}
-/* on */
-.vn-host.vn-on,.vn-host.vn-on:hover{color:#FFFFFF!important;border-color:var(--vn-ink)!important;transition:transform .2s ease,box-shadow .2s ease,color .25s ease .28s,border-color .2s ease .3s}
-.vn-on .vn-pool{height:100%}
-.vn-on .vn-pool b{transform:scale(1);animation:vn-bob 1.6s ease-in-out infinite alternate}
-.vn-on .vn-pool b:nth-child(2){animation-delay:-.5s}.vn-on .vn-pool b:nth-child(3){animation-delay:-1s}.vn-on .vn-pool b:nth-child(4){animation-delay:-1.3s}
-.vn-on .vn-t{transform:scale(1);transition-delay:.45s}
-.vn-on .vn-t.t1{animation:vn-reach-y 1.4s ease-in-out .8s infinite alternate}
-.vn-on .vn-t.t2{animation:vn-reach-y 1.7s ease-in-out 1s infinite alternate}
-.vn-on .vn-t.t3{animation:vn-reach-x 1.5s ease-in-out .9s infinite alternate}
-.vn-on .vn-t.t4{animation:vn-reach-x 1.8s ease-in-out 1.1s infinite alternate}
-.vn-on .vn-t.t5{animation:vn-reach-y 1.6s ease-in-out .95s infinite alternate}
-.vn-on .vn-d{animation:vn-drip 1.9s cubic-bezier(.55,0,.8,.4) .7s infinite}
-.vn-on .vn-d.d2{animation-delay:1.3s;animation-duration:2.3s}.vn-on .vn-d.d3{animation-delay:1.9s;animation-duration:2.1s}
-@keyframes vn-bob{from{transform:translate(0,2px) scale(.85)}to{transform:translate(4px,-3px) scale(1.1)}}
-@keyframes vn-reach-y{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
-@keyframes vn-reach-x{from{transform:scaleX(.5)}to{transform:scaleX(1.2)}}
-@keyframes vn-drip{0%{opacity:1;transform:translateY(-4px) scale(.6,1)}35%{opacity:1;transform:translateY(4px) scale(.85,1.4)}80%{opacity:1;transform:translateY(26px) scale(.9,1.1)}100%{opacity:0;transform:translateY(34px) scale(.6)}}
-@media (prefers-reduced-motion:reduce){
-  .vn-pool,.vn-pool b,.vn-t{transition:none!important}
-  .vn-on .vn-pool b,.vn-on .vn-t,.vn-on .vn-d{animation:none!important}
-  .vn-d{display:none}
-}
+/* ---- goo tentacles: drawn on one see-through canvas over the page (see the script). ---- */
 .vn-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
 :root[data-skin="1"] .vn-canvas,:root[data-skin="4"] .vn-canvas,:root[data-skin="5"] .vn-canvas{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px var(--accent))}
-@media print{.vn,.vn-canvas{display:none}}
+@media print{.vn-canvas{display:none}}
 </style>
 <style>:root{padding:0}img{max-width:100%}</style>
 </head>
@@ -793,8 +755,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <span class="foot-sun">Made with sunscreen in Tampa Bay</span>
   </div>
 </footer>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="vn-goo" x="-25%" y="-90%" width="150%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs></svg>
-
 <div class="mascot" id="mascot" aria-hidden="true">
   <div class="m-ride"><div class="m-size">
     <span class="m-shadow"></span>
@@ -1101,29 +1061,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
   }
 
-  /* ---- goo buttons ---- */
-  (function(){
-    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var hosts=document.querySelectorAll('.btn:not(.nav-demos)');
-    var html='<span class="vn" aria-hidden="true"><span class="vn-g"><i class="vn-pool"><b></b><b></b><b></b><b></b></i><i class="vn-t t1"></i><i class="vn-t t2"></i><i class="vn-t t3"></i><i class="vn-t t4"></i><i class="vn-t t5"></i><i class="vn-d d1"></i><i class="vn-d d2"></i><i class="vn-d d3"></i></span></span>';
-    Array.prototype.forEach.call(hosts,function(el){
-      el.classList.add('vn-host'); el.insertAdjacentHTML('beforeend',html);
-      var t=null;
-      function on(){ clearTimeout(t); el.classList.add('vn-on'); }
-      function off(){ clearTimeout(t); el.classList.remove('vn-on'); }
-      el.addEventListener('mouseenter',on); el.addEventListener('mouseleave',off);
-      el.addEventListener('focus',function(){ if(el.matches(':focus-visible')) on(); }); el.addEventListener('blur',off);
-      el.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'){ on(); t=setTimeout(off,1600); } });
-    });
-    /* one short show on the main hero button when it first appears, so phone visitors see it too */
-    var lead=document.querySelector('.hero .btn.glow.vn-host');
-    if(lead && !reduce && 'IntersectionObserver' in window){
-      var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); setTimeout(function(){ if(!lead.classList.contains('vn-on')){ lead.classList.add('vn-on'); setTimeout(function(){ if(!lead.matches(':hover')) lead.classList.remove('vn-on'); },2200); } },1400); } }); },{threshold:0.6});
-      io.observe(lead);
-    }
-  })();
+  /* ---- goo buttons: only the solid accent buttons (light blue in the default theme) get tentacles ---- */
+  Array.prototype.forEach.call(document.querySelectorAll('.btn:not(.ghost)'),function(el){ el.classList.add('vn-host'); });
 
-  /* ---- goo tentacles: on a desktop mouse, the nearest main button grows tentacles that reach out and grab the pointer, then let go when it moves away. Drawn on one see-through canvas that never takes clicks. ---- */
+  /* ---- goo tentacles: on a desktop mouse, the nearest solid accent button grows tentacles that reach out and grab the pointer, then let go when it moves away. Drawn on one see-through canvas that never takes clicks. ---- */
   (function(){
     var mm=window.matchMedia;
     if(!mm || mm('(prefers-reduced-motion: reduce)').matches || !mm('(hover: hover) and (pointer: fine)').matches) return;
