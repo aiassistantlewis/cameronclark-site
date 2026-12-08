@@ -1071,7 +1071,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var hosts=Array.prototype.slice.call(document.querySelectorAll('.vn-host'));
     var cv=document.createElement('canvas'); if(!hosts.length || !cv.getContext) return;
     cv.className='vn-canvas'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
-    var g=cv.getContext('2d'), dpr=1, W=0, H=0, R=150, N=4, mx=-1e4, my=-1e4, raf=0, lb=document.getElementById('lb');
+    var g=cv.getContext('2d'), dpr=1, W=0, H=0, R=150, N=4, mx=-1e4, my=-1e4, raf=0, busy=false, lb=document.getElementById('lb');
     function size(){ dpr=Math.min(window.devicePixelRatio||1,2); var de=document.documentElement; W=de.clientWidth||innerWidth; H=de.clientHeight||innerHeight; cv.width=W*dpr; cv.height=H*dpr; }
     size(); addEventListener('resize',function(){ size(); kick(); });
     var S=hosts.map(function(el){ var t=[]; for(var i=0;i<N;i++) t.push({p:0,s:Math.random()*6.283,sp:(i-(N-1)/2)}); return {el:el,t:t,on:false}; });
@@ -1080,7 +1080,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function frame(now){
       raf=0; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
       var time=now/1000, live=false, best=null, bestD=R;
-      var open=lb && lb.open;
+      var open=(lb && lb.open) || busy;
       S.forEach(function(s){
         var r=s.el.getBoundingClientRect(); s.r=r; s.on=false;
         if(open || !r.width || r.bottom<0 || r.top>H) return;
@@ -1130,7 +1130,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(live || best) raf=requestAnimationFrame(frame);
     }
     function kick(){ if(!raf) raf=requestAnimationFrame(frame); }
-    addEventListener('pointermove',function(e){ if(e.pointerType!=='mouse') return; mx=e.clientX; my=e.clientY; kick(); },{passive:true});
+    addEventListener('pointermove',function(e){ if(e.pointerType!=='mouse') return; mx=e.clientX; my=e.clientY; var tg=e.target&&e.target.closest?e.target.closest('a,button,input,select,textarea,label,[role=button]'):null; busy=!!(tg && !tg.classList.contains('vn-host')); kick(); },{passive:true});
     document.addEventListener('mouseleave',function(){ mx=my=-1e4; kick(); });
     addEventListener('blur',function(){ mx=my=-1e4; kick(); });
     addEventListener('scroll',kick,{passive:true});
