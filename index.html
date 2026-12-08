@@ -876,21 +876,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function cl(p){ return p<0?0:p>1?1:p; }
     function small(){ return window.innerWidth<=720; }
     function headBottom(){ var h=document.querySelector('.top'); return h?h.getBoundingClientRect().bottom:0; }
-    /* a line of text near the bottom of the screen, wide enough to grind: returns its first line's left, right and top */
+    /* a line of text near the bottom of the screen, wide enough to grind: picks one line (any line of a heading or paragraph) and returns its left, right and top */
     function findRail(W,G){
-      var els=document.querySelectorAll('main h1, main h2, main h3, main p, footer span'), best=null, top=headBottom()+70;
+      var els=document.querySelectorAll('main h1, main h2, main h3, main p, footer span'), ok=[], top=headBottom()+70;
       for(var i=0;i<els.length;i++){
         var el=els[i], r=el.getBoundingClientRect();
         if(r.width<140||r.bottom<top||r.top>G-60) continue;
         var rg=document.createRange(); rg.selectNodeContents(el);
-        var rs=rg.getClientRects(), L=null, R=null, T=null;
-        for(var j=0;j<rs.length;j++){ var q=rs[j]; if(q.height<8||q.width<1) continue; if(T===null) T=q.top; if(Math.abs(q.top-T)>4) continue; L=L===null?q.left:Math.min(L,q.left); R=R===null?q.right:Math.max(R,q.right); }
-        if(T===null) continue;
-        var y=T+(rs[0]?rs[0].height:16)*.16; L=Math.max(L,0); R=Math.min(R,W);
-        if(y<top||y>G-80||y<G-420||R-L<150) continue;
-        if(!best||y>best.y) best={l:L,r:R,y:y,sy:window.pageYOffset};
+        var rs=rg.getClientRects(), lines=[];
+        for(var j=0;j<rs.length;j++){
+          var q=rs[j]; if(q.height<8||q.width<1) continue;
+          for(var n=0;n<lines.length;n++){ if(Math.abs(lines[n].t-q.top)<6){ lines[n].l=Math.min(lines[n].l,q.left); lines[n].r=Math.max(lines[n].r,q.right); break; } }
+          if(n===lines.length) lines.push({t:q.top,h:q.height,l:q.left,r:q.right});
+        }
+        for(n=0;n<lines.length;n++){
+          var L=Math.max(lines[n].l,0), Rr=Math.min(lines[n].r,W), y=lines[n].t+lines[n].h*.16;
+          if(y<top||y>G-80||y<G-420||Rr-L<150) continue;
+          ok.push({l:L,r:Rr,y:y,sy:window.pageYOffset});
+        }
       }
-      return best;
+      return ok.length?ok[Math.floor(Math.random()*ok.length)]:null;
     }
     function set(x,y,rot,origin,sq,bd,sh){
       ride.style.transform='translate('+x.toFixed(1)+'px,'+(y-88).toFixed(1)+'px)';
